@@ -148,7 +148,7 @@ h1{font-size:64px;font-weight:700;background:linear-gradient(180deg,#ff5c86,#d51
     <span class="pirilti" style="left:50%;top:-6px">✦</span><span class="pirilti" style="right:4px;top:120px">✦</span><span class="pirilti" style="left:6px;top:70px;font-size:16px">✦</span>
     <h1>foto kabini</h1>
     <div class="alt">küçük bir fotoğraf kabini, sadece senin için</div>
-    <button class="hap bordo" id="gir">fotoğraf çek ♡</button> <button class="hap" id="agacGir">ağaç süsle ✦</button>
+    <button class="hap bordo" id="gir">fotoğraf çek ♡</button> <button class="hap gizli" id="agacGir">ağaç süsle ✦</button>
   </div>
   <div class="sahne" id="sahne">
     <canvas id="kabin3b"></canvas>
@@ -467,13 +467,19 @@ function takiCiz(x,p,W,H){
   Object.entries(tak).forEach(([k,id])=>{if(!id||k==='el')return;let q=yer[k];if(id==='yanak')q=orta(n(50),n(280));
     x.save();x.translate(q.x,q.y);x.rotate(aci);x.scale(fw,fw);x.shadowColor='#0005';x.shadowBlur=6;x.shadowOffsetY=3;TAKI[id].ciz(x);x.restore()})}
 /* el süsleri */
-const ELSUS={isik:['ışık ipi','iki elini aç, uzaklaştır'],kure:['kar küresi','avucunu aç, salla'],diskotop:['disko topu','avucunu aç'],kelebek:['kelebek','avucunu aç'],hediye:['hediye','elini kapat, sonra aç'],cerceve:['çerçeve','iki elinle kare yap']};
+const ELSUS={oto:['otomatik','açık el: kar küresi · 1 parmak: disko · barış: kelebek · beğeni: hediye · iki açık el: ışık ipi · iki parmak: çerçeve'],isik:['ışık ipi','iki elini aç, uzaklaştır'],kure:['kar küresi','avucunu aç, salla'],diskotop:['disko topu','avucunu aç'],kelebek:['kelebek','avucunu aç'],hediye:['hediye','elini kapat, sonra aç'],cerceve:['çerçeve','iki elinle kare yap']};
 const acikEl=h=>{const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);return[[8,6],[12,10],[16,14],[20,18]].filter(([t,p])=>d(h[t],h[0])>d(h[p],h[0])*1.12).length>=3};
 const avuc=h=>({x:(h[0].x+h[5].x+h[17].x)/3,y:(h[0].y+h[5].y+h[17].y)/3,u:Math.hypot(h[0].x-h[9].x,h[0].y-h[9].y)});
 let sallanma=0,onceki=null;const kutular={};
 function elCiz(x,tur,eller,t){
   const P=eller.map(avuc);
   if(P[0]){if(onceki)sallanma=Math.min(1,sallanma*.93+Math.hypot(P[0].x-onceki.x,P[0].y-onceki.y)/P[0].u*.6);onceki=P[0]}
+  if(tur==='oto'){ /* el şekline göre süs */
+    const h=eller.map(susHareketi);
+    if(eller.length>1&&h.every(k=>k==='cam'))return elCiz(x,'isik',eller,t);
+    if(eller.length>1&&h.every(k=>k==='disko'||k==='inci'))return elCiz(x,'cerceve',eller,t);
+    eller.forEach((_,i)=>{const p=P[i];x.save();x.translate(p.x,p.y);x.scale(p.u/100,p.u/100);
+      if(h[i]==='cam')kureCiz(x,t);else if(h[i]==='disko')diskoCiz(x,t);else if(h[i]==='kfiyonk')kelebekCiz(x,t,i);else if(h[i]==='kalp')hediyeCiz(x,t,t%2600);x.restore()});return}
   if(tur==='isik'){const teller=[];
     if(eller.length>1)[4,8,12,16,20].forEach((i,k)=>teller.push([eller[0][i],eller[1][i],30+k*9]));
     else if(eller[0])[[4,8],[8,12],[12,16],[16,20]].forEach(([a,b])=>teller.push([eller[0][a],eller[0][b],22]));
@@ -538,7 +544,7 @@ async function takiBaslat(){document.querySelector('.ekran').classList.toggle('r
   if(!donuyor){donuyor=true;takiDongu()}
   if(tak.goz||tak.bas||tak.yuz)await yukle('yuz');
   if(tak.el)await yukle('el')}
-function elRafCiz(){const r=$('elRaf');r.classList.toggle('gizli',!tak.el);
+function elRafCiz(){const r=$('elRaf');r.classList.add('gizli');
   r.innerHTML=Object.entries(ELSUS).map(([k,v])=>`<button class="sec-d${tak.el===k?' sec':''}" data-k="${k}">${v[0]}</button>`).join('');
   r.onclick=e=>{const b=e.target.closest('button');if(!b)return;tak.el=b.dataset.k;elRafCiz();takiBaslat()}}
 function rafCiz(){
@@ -546,7 +552,7 @@ function rafCiz(){
   const r=$('aksesuarlar');r.innerHTML='';
   const yok=document.createElement('button');yok.textContent='yok';yok.onclick=()=>{tak.goz=tak.bas=tak.yuz=tak.el=null;rafCiz();takiBaslat()};r.appendChild(yok);
   const el=document.createElement('button');el.textContent='el süsü';el.style.lineHeight='1';if(tak.el)el.className='sec';
-  el.onclick=()=>{tak.el=tak.el?null:'isik';const s=r.scrollLeft;rafCiz();r.scrollLeft=s;takiBaslat()};r.appendChild(el);
+  el.onclick=()=>{tak.el=tak.el?null:'oto';const s=r.scrollLeft;rafCiz();r.scrollLeft=s;takiBaslat()};r.appendChild(el);
   Object.entries(TAKI).forEach(([id,t])=>{const b=document.createElement('button');b.setAttribute('aria-label',id);if(tak[t.yer]===id)b.className='sec';
     const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');
     const o={goz:[60,60,1],bas:[id==='noel'?54:60,id==='fiyonk'?66:82,id==='fiyonk'?1.3:.9],yuz:[60,60,1.25]}[t.yer];
