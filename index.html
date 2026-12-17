@@ -617,7 +617,7 @@ const dikey=()=>AW<AH;
 function yerlesim(){
   const r=AT.getBoundingClientRect(),o=r.height?r.width/r.height:.75;AW=Math.round(AH*o);AT.width=AW;AT.height=AH;
   const k=dikey()?Math.min(.9,AW/720):Math.min(1.12,AW*.5/560);
-  T={k,ox:AW*(dikey()?.73:.71)-CX*k,oy:AH*(dikey()?.8:.93)-1180*k};fon=fonCiz()}
+  T={k,ox:AW*(dikey()?.7:.64)-CX*k,oy:AH*(dikey()?.8:.93)-1180*k};fon=fonCiz()}
 function fonCiz(){ /* yılbaşı gecesi odası */
   const c=tuvalYap(AW,AH),x=c.getContext('2d'),zemin=AH*(dikey()?.79:.84);let q=3;const r=()=>(q=(q*16807)%2147483647)/2147483647;
   x.fillStyle=dogr(x,0,0,0,AH,'#1c0710','#3d0f1f','#210811');x.fillRect(0,0,AW,AH);
@@ -660,7 +660,7 @@ function kisiAyir(v,t){
 function yer(v){
   const vw=v.videoWidth,vh=v.videoHeight;
   if(!kisiHazir){const k=Math.max(AW/vw,AH/vh);return{x:(AW-vw*k)/2,y:(AH-vh*k)/2,w:vw*k,h:vh*k}}
-  const h=Math.min(AH*(dikey()?.66:.86),(dikey()?AW*1.25:AW*.66)*vh/vw),w=h*vw/vh;return{x:AW*(dikey()?.36:.3)-w/2,y:AH-h,w,h}}
+  const h=Math.min(AH*(dikey()?.66:.86),(dikey()?AW*1.25:AW*.66)*vh/vw),w=h*vw/vh;return{x:AW*(dikey()?.36:.32)-w/2,y:AH-h,w,h}}
 function sahneA(x,t,foto){
   const v=$('video2'),var_=v.readyState>=2&&v.videoWidth,ayna=(im,r)=>{x.save();x.translate(r.x+r.w,r.y);x.scale(-1,1);x.drawImage(im,0,0,r.w,r.h);x.restore()};
   if(var_&&kisiAlgila)try{kisiAyir(v,t)}catch(e){kisiAlgila=null;kisiHazir=false}
@@ -702,8 +702,8 @@ RAF.forEach(tur=>{const b=document.createElement('button');b.dataset.t=tur;b.set
 const BEKLE=650;
 function isaretle(x,y,t){
   if(!imlec)imlec={x,y,cx:x,cy:y,bas:t,kilit:false};
-  imlec.x+=(x-imlec.x)*.45;imlec.y+=(y-imlec.y)*.45;imlec.gor=t;
-  if(Math.hypot(imlec.x-imlec.cx,imlec.y-imlec.cy)>55){imlec.cx=imlec.x;imlec.cy=imlec.y;imlec.bas=t;imlec.kilit=false}
+  imlec.x+=(x-imlec.x)*.3;imlec.y+=(y-imlec.y)*.3;imlec.gor=t;
+  if(Math.hypot(imlec.x-imlec.cx,imlec.y-imlec.cy)>85){imlec.cx=imlec.x;imlec.cy=imlec.y;imlec.bas=t;imlec.kilit=false}
   if(!imlec.kilit&&t-imlec.bas>BEKLE){imlec.kilit=true;
     const d=raftaki(imlec.x,imlec.y);if(d)sec(d);else as(imlec.x,imlec.y)}}
 function raftaki(x,y){const c=AT.getBoundingClientRect(),px=c.left+x*c.width/AW,py=c.top+y*c.height/AH;
@@ -712,13 +712,15 @@ function elIsle(t){
   const v=$('video2');if(!elAlgila||v.readyState<2||!v.videoWidth)return;
   const h=elAlgila.detectForVideo(v,t).landmarks[0];
   if(!h){if(imlec&&t-imlec.gor>400)imlec=null;return}
-  const r=yer(v);isaretle(r.x+(1-h[8].x)*r.w,r.y+h[8].y*r.h,t)}
+  /* fare gibi: görüntünün ortasındaki küçük alan tüm ekrana yayılır, kolu uzatmak gerekmez */
+  const g=(u,a,b)=>Math.min(1,Math.max(0,(u-a)/(b-a)));
+  isaretle(g(1-h[8].x,.25,.75)*AW,g(h[8].y,.25,.75)*AH,t)}
 function imlecCiz(t){
   if(!imlec)return;const o=imlec.kilit?1:Math.min(1,(t-imlec.bas)/BEKLE);
   ax.save();ax.translate(imlec.x,imlec.y);SUS[secili](ax);ax.lineCap='round';
   ax.lineWidth=9;ax.strokeStyle='#ffffff77';ax.beginPath();ax.arc(0,0,62,0,7);ax.stroke();ax.strokeStyle='#ff2e60';ax.beginPath();ax.arc(0,0,62,-1.571,-1.571+o*6.283);ax.stroke();ax.restore()}
 function agacDongu(){if(!aAcik)return;requestAnimationFrame(agacDongu);const t=performance.now();elIsle(t);sahneA(ax,t);imlecCiz(t);
-  $('durum2').textContent=bitti()?'ağacın hazır ✦ fotoğraf çek':!kisiHazir?'sahne hazırlanıyor...':!elAlgila?'eller hazırlanıyor... şimdilik dokunarak süsle':'süsü seç, ağaçta göster ya da dokun'}
+  $('durum2').textContent=bitti()?'ağacın hazır ✦ fotoğraf çek':!kisiHazir?'sahne hazırlanıyor...':!elAlgila?'eller hazırlanıyor... şimdilik dokunarak süsle':'elini hafifçe oynat, halka dolunca asılır'}
 async function agacAc(){
   const benim=++aTur;tur++;kameraDur();ekran('agac');aAcik=true;imlec=null;$('sayac2').textContent='';sec(secili);kisiHazir=false;yerlesim();requestAnimationFrame(agacDongu);kisiYukle();
   try{const s2=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}},audio:false});
