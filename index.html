@@ -534,13 +534,14 @@ function elCiz(x,tur,eller,t){
     const h=eller.map(susHareketi);
     if(eller.length>1&&ikiElKalp(eller,(P[0].u+P[1].u)/2)){{const u=(P[0].u+P[1].u)/2;x.save();x.translate((eller[0][8].x+eller[1][8].x)/2,(eller[0][4].y+eller[0][8].y)/2);x.scale(u/100,u/100);eKalp(x,t);x.restore()}return}
     if(eller.length>1&&h.every(k=>k==='cam'))return elCiz(x,'isik',eller,t);
+    if(eller.length>1&&h.every(k=>k==='yumruk'))return havaiFisek(x,t);
     if(eller.length>1&&(h.every(k=>k==='kfiyonk')||h.every(k=>k==='kalp'))){const a=P[0],b=P[1],u=(a.u+b.u)/2;x.save();x.translate((a.x+b.x)/2,(a.y+b.y)/2);x.scale(u/100,u/100);
       if(h[0]==='kfiyonk')eKelebek(x,t,16);else eKonfeti(x,t);x.restore();return}
-    if(eller.length>1&&h.every(k=>k==='disko'||k==='inci'))return elCiz(x,'cerceve',eller,t);
+    if(eller.length>1&&h.every(k=>k==='disko'))return elCiz(x,'cerceve',eller,t);
     eller.forEach((_,i)=>{const p=P[i];x.save();x.translate(p.x,p.y);x.scale(p.u/100,p.u/100);
       const k=h[i];if(k!=='pfiyonk')delete acilis[i];
       if(k==='cam'){x.translate(0,-10);x.scale(1.15,1.15);kureCiz(x,t)}else if(k==='disko')eDisko(x,t);else if(k==='kfiyonk')eKelebek(x,t);else if(k==='kalp')eHediye(x,t);
-      else if(k==='pfiyonk')eCicek(x,t,acilis[i]??=t);else if(k==='inci')eMinik(x,t);else if(k==='yildiz')eDon(x,t,'⭐',7,48,'#ffd45c');else if(k==='kiraz')eDon(x,t,'🍒',5,62,'#ff3a55');else if(k==='yumruk')eDon(x,t,'🎀',6,64,'#ff9ab8');
+      else if(k==='pfiyonk')eCicek(x,t,acilis[i]??=t);else if(k==='yildiz')eDon(x,t,'⭐',7,48,'#ffd45c');else if(k==='kiraz')eDon(x,t,'🍒',5,62,'#ff3a55');else if(k==='yumruk')eDon(x,t,'🎀',6,64,'#ff9ab8');
       x.restore()});return}
   if(tur==='isik'){const teller=[];
     if(eller.length>1)[4,8,12,16,20].forEach((i,k)=>teller.push([eller[0][i],eller[1][i],30+k*9]));
@@ -591,6 +592,10 @@ function eDon(x,t,c,n,boy,hale){isima(x,0,-60,170,hale);for(let i=0;i<n;i++){con
 function eHediye(x,t){const f=t%2600,a=Math.min(1,Math.max(0,(f-700)/900));em(x,'🎁',0,-70,110*(f<700?1+Math.sin(f/45)*.05:1),f<700?Math.sin(f/60)*.12:0);
   if(a>0)for(let i=0;i<16;i++){const q=-1.571+((i*.618)%1-.5)*2.6,v=130+(i*41)%160;em(x,['✨','💖','🎀','⭐'][i%4],Math.cos(q)*v*a,-100+Math.sin(q)*v*a+130*a*a,30+(i%3)*10,a*4+i,1-a)}}
 function eKonfeti(x,t){em(x,'🎉',0,-60,120,Math.sin(t/200)*.15);for(let i=0;i<30;i++){const y=(t/1500+i/30)%1;em(x,['🎊','✨','⭐','💫'][i%4],Math.sin(i*4.1)*230*(.3+y),-110-Math.sin(y*3.14)*230+y*200,20+(i%4)*8,t/250+i,1-y)}}
+function havaiFisek(x,t){const W=x.canvas.width,H=x.canvas.height;
+  for(let k=0;k<5;k++){const y=(t/1000+k*.34)%1.7;if(y>1.3)continue;const cx=W*(.14+(k*.618%1)*.72),cy=H*(.14+(k*.381%1)*.4),renk=['#ffd45c','#ff5c9a','#7ad0ff','#ffffff','#8dffa0'][k];
+    if(y<.5)isima(x,cx,cy,W*.15,renk);x.save();x.globalCompositeOperation='lighter';x.strokeStyle=renk;x.lineWidth=W*.005;x.lineCap='round';x.globalAlpha=Math.max(0,1-y/1.3);
+    for(let i=0;i<30;i++){const q=i*6.283/30,v=W*.2*(1-Math.pow(1-Math.min(1,y),3))*(.7+(i%3)*.18),a=cx+Math.cos(q)*v,b=cy+Math.sin(q)*v+y*y*H*.09;x.beginPath();x.moveTo(a-Math.cos(q)*v*.18,b-Math.sin(q)*v*.18);x.lineTo(a,b);x.stroke()}x.restore()}}
 function kureCiz(x,t){const R=82,cy=-118;x.save();x.shadowColor='#0006';x.shadowBlur=16;x.shadowOffsetY=8;
   x.fillStyle=dogr(x,-70,0,70,0,'#6d7182','#fdfdff','#9da2b3','#f4f5fa','#5f6374');x.beginPath();x.moveTo(-54,-50);x.lineTo(54,-50);x.lineTo(70,-8);x.quadraticCurveTo(0,6,-70,-8);x.closePath();x.fill();x.restore();
   x.save();x.beginPath();x.arc(0,cy,R,0,7);x.clip();x.fillStyle=dogr(x,0,cy-R,0,cy+R,'#1b2450cc','#5a4a86cc');x.fillRect(-R,cy-R,R*2,R*2);
@@ -644,7 +649,7 @@ async function takiBaslat(){document.querySelector('.ekran').classList.toggle('r
   if(tak.goz||tak.bas||tak.yuz)await yukle('yuz');
   if(tak.el)await yukle('el')}
 function elRafCiz(){const r=$('elRaf');r.classList.toggle('gizli',!tak.el);
-  r.innerHTML=[['🫶','kalp yağmuru'],['🫰','minik kalp'],['3️⃣','çiçek'],['✋','kar küresi'],['☝️','disko'],['✌️','kelebek'],['👍','hediye'],['🤘','yıldız'],['🤙','kiraz'],['✊','fiyonk'],['✋✋','ışık ipi'],['✌️✌️','kelebek sürüsü'],['👍👍','konfeti'],['☝️☝️','çerçeve']].map(([e,a])=>`<span><b>${e}</b>${a}</span>`).join('');return;
+  r.innerHTML=[['🫶','kalp yağmuru'],['3️⃣','çiçek'],['✋','kar küresi'],['☝️','disko'],['✌️','kelebek'],['👍','hediye'],['🤘','yıldız'],['🤙','kiraz'],['✊','fiyonk'],['✋✋','ışık ipi'],['✌️✌️','kelebek sürüsü'],['👍👍','konfeti'],['✊✊','havai fişek'],['☝️☝️','çerçeve']].map(([e,a])=>`<span><b>${e}</b>${a}</span>`).join('');return;
   r.innerHTML=Object.entries(ELSUS).map(([k,v])=>`<button class="sec-d${tak.el===k?' sec':''}" data-k="${k}">${v[0]}</button>`).join('');
   r.onclick=e=>{const b=e.target.closest('button');if(!b)return;tak.el=b.dataset.k;elRafCiz();takiBaslat()}}
 function rafCiz(){
