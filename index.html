@@ -159,7 +159,7 @@ h1{font-size:64px;font-weight:700;background:linear-gradient(180deg,#ff5c86,#d51
 #cekim .yildiz{width:66px;height:66px;margin:0 auto 4px;box-shadow:0 0 0 4px #0a0506,0 0 0 6px #e9e2d8}
 #cekim .yildiz:active{transform:scale(.92);box-shadow:0 0 0 4px #0a0506,0 0 0 6px #e9e2d8}
 #cekim #baslaYazi{margin:8px 0 0;color:#f3e6d8;font-size:14px}
-#cekim .elRaf{margin:12px 0 0;gap:6px}
+#cekim .elRaf{display:flex;flex-wrap:wrap;justify-content:center;margin:12px 0 0;gap:6px}
 #cekim .elRaf span{display:flex;flex-direction:column;align-items:center;min-width:62px;padding:5px 8px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff22;font-size:13px;font-weight:600;color:#f3e6d8}
 #cekim .elRaf b{font-size:24px;line-height:1.2;white-space:nowrap}
 #cekim:has(.elRaf:not(.gizli)) .ekran{width:min(100%,calc((100svh - 350px)*1.333))}
@@ -202,7 +202,7 @@ h1{font-size:64px;font-weight:700;background:linear-gradient(180deg,#ff5c86,#d51
   </div>
   <div class="takiDurum" id="takiDurum"></div>
   <div class="altBar">
-    <button class="cam" id="susAc">süsler ✦</button>
+    <button class="cam" id="susAc" style="visibility:hidden" tabindex="-1">süsler ✦</button>
     <div class="deklansor"><button class="yildiz" id="basla" aria-label="Çekimi başlat"></button><span id="baslaYazi">başlamak için bas</span></div>
     <label class="cam">yükle<input type="file" id="coklu" accept="image/*" multiple hidden></label>
   </div>
@@ -464,7 +464,7 @@ const gir=()=>{if(giriliyor)return;if(!window.kabinAc)return kabin();giriliyor=t
 $('gir').onclick=$('sahne').onclick=gir;
 
 /* ===== canlı aksesuarlar ===== */
-const tak={goz:null,bas:null,yuz:null,el:null};
+const tak={goz:null,bas:null,yuz:null,el:'oto'}; /* yalnızca el süsleri, hep açık */
 const takili=()=>Object.values(tak).some(Boolean);
 /* çizimler: birim = yüz genişliği 100 */
 const parlak=(x,y0,y1,a,b)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
