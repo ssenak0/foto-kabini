@@ -399,7 +399,7 @@ const gir=()=>{if(giriliyor)return;if(!window.kabinAc)return kabin();giriliyor=t
 $('gir').onclick=$('sahne').onclick=gir;
 
 /* ===== canlı aksesuarlar ===== */
-const tak={goz:null,bas:null,yuz:null};
+const tak={goz:null,bas:null,yuz:null,el:null};
 const takili=()=>Object.values(tak).some(Boolean);
 /* çizimler: birim = yüz genişliği 100 */
 const parlak=(x,y0,y1,a,b)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
@@ -430,31 +430,65 @@ function takiCiz(x,p,W,H){
   const n=i=>({x:p[i].x*W,y:p[i].y*H}),orta=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   const L=n(33),R=n(263),aci=Math.atan2(R.y-L.y,R.x-L.x),fw=Math.hypot(n(454).x-n(234).x,n(454).y-n(234).y)/100,alin=n(10);
   const yer={goz:orta(orta(n(33),n(133)),orta(n(362),n(263))),bas:{x:alin.x+Math.sin(aci)*7*fw,y:alin.y-Math.cos(aci)*7*fw},yuz:n(164)};
-  Object.entries(tak).forEach(([k,id])=>{if(!id)return;let q=yer[k];if(id==='yanak')q=orta(n(50),n(280));
+  Object.entries(tak).forEach(([k,id])=>{if(!id||k==='el')return;let q=yer[k];if(id==='yanak')q=orta(n(50),n(280));
     x.save();x.translate(q.x,q.y);x.rotate(aci);x.scale(fw,fw);x.shadowColor='#0005';x.shadowBlur=6;x.shadowOffsetY=3;TAKI[id].ciz(x);x.restore()})}
-let algila=null,yukleniyor=null,donuyor=false;
-function yukle(){
-  if(yukleniyor)return yukleniyor;$('takiDurum').textContent='aksesuarlar hazırlanıyor...';
-  const kok='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  return yukleniyor=(async()=>{const v=await import(kok+'/vision_bundle.mjs'),fs=await v.FilesetResolver.forVisionTasks(kok+'/wasm');
-    const ayar=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},runningMode:'VIDEO',numFaces:3});
-    try{algila=await v.FaceLandmarker.createFromOptions(fs,ayar('GPU'))}catch(e){algila=await v.FaceLandmarker.createFromOptions(fs,ayar('CPU'))}
-    $('takiDurum').textContent=''})().catch(e=>{yukleniyor=null;$('takiDurum').textContent='aksesuarlar açılamadı, internetini kontrol et'})}
+/* el hareketleri */
+function hareket(eller){ /* eller: piksel noktaları */
+  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),sonuc=[];
+  if(eller.length>1)for(let i=0;i<eller.length;i++)for(let j=i+1;j<eller.length;j++){const A=eller[i],B=eller[j],u=(d(A[0],A[9])+d(B[0],B[9]))/2;
+    if(d(A[8],B[8])<u*.7&&d(A[4],B[4])<u*.7&&(A[4].y+B[4].y)/2-(A[8].y+B[8].y)/2>u*.3){
+      sonuc.push({tur:'kalp',x:(A[8].x+B[8].x+A[4].x+B[4].x)/4,y:(A[8].y+B[8].y+A[4].y+B[4].y)/4,u});A.kullanildi=B.kullanildi=true}}
+  eller.forEach(h=>{if(h.kullanildi)return;const u=d(h[0],h[9]),acik=(t,p)=>d(h[t],h[0])>d(h[p],h[0])*1.15;
+    const i=acik(8,6),o=acik(12,10),y=acik(16,14),k=acik(20,18);
+    if(!o&&!y&&!k&&d(h[4],h[8])<u*.38&&d(h[8],h[0])>d(h[5],h[0])*1.05&&h[8].y<h[0].y-u*.6)sonuc.push({tur:'parmak',x:(h[4].x+h[8].x)/2,y:Math.min(h[4].y,h[8].y)-u*.35,u});
+    else if(i&&o&&!y&&!k)sonuc.push({tur:'baris',x:(h[8].x+h[12].x)/2,y:(h[8].y+h[12].y)/2-u*.2,u});
+    else if(!i&&!o&&!y&&!k&&h[4].y<h[3].y&&h[4].y<h[5].y-u*.45)sonuc.push({tur:'begen',x:h[4].x,y:h[4].y-u*.3,u})});
+  return sonuc}
+function susCiz(x,s,t){
+  const kalp=(cx,cy,r)=>{x.fillStyle=parlak(x,cy-r,cy+r,'#ff5c86','#c00030');kalpYol(x,cx,cy,r);x.fill();x.lineWidth=Math.max(2,r*.1);x.strokeStyle='#fff';x.stroke();
+    x.fillStyle='#ffffffaa';x.beginPath();x.ellipse(cx-r*.5,cy-r*.45,r*.22,r*.13,-.6,0,7);x.fill()};
+  const yildiz=(cx,cy,r,a,b,n)=>{x.save();x.translate(cx,cy);x.rotate(t/700);x.beginPath();for(let i=0;i<n*2;i++){const q=i*Math.PI/n,d=i%2?r*.38:r;x.lineTo(d*Math.cos(q),d*Math.sin(q))}x.closePath();x.fillStyle=a;x.fill();x.lineWidth=2;x.strokeStyle=b;x.stroke();x.restore()};
+  const u=s.u;x.save();x.shadowColor='#0005';x.shadowBlur=8;x.shadowOffsetY=3;
+  if(s.tur==='kalp'){kalp(s.x,s.y,u*.55*(1+Math.sin(t/160)*.06));
+    for(let i=0;i<8;i++){const f=((t/1500)+i/8)%1,q=i*2.4;x.globalAlpha=1-f;kalp(s.x+Math.cos(q)*u*(1+f),s.y+Math.sin(q)*u*.5-f*u*1.6,u*.16*(1-f*.4))}}
+  else if(s.tur==='parmak'){kalp(s.x,s.y,u*.3*(1+Math.sin(t/160)*.08));for(let i=0;i<3;i++){const f=((t/1100)+i/3)%1;x.globalAlpha=1-f;kalp(s.x+Math.sin(i*2+f*4)*u*.35,s.y-f*u*1.1,u*.11)}}
+  else{const altin=s.tur==='begen';for(let i=0;i<6;i++){const q=i*1.047+t/900,m=u*(.75+.15*Math.sin(t/300+i));
+      yildiz(s.x+Math.cos(q)*m,s.y+Math.sin(q)*m*.7,u*(i%2?.14:.24),altin?'#ffe38a':'#f2f4fa',altin?'#b88a1e':'#8b93a5',altin?4:5)}}
+  x.restore()}
+let algila=null,elAlgila=null,donuyor=false,susler=[],susAn=0,sonYuz=[];
+const bekleyen={};
+const KOK='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+function yukle(tur){ /* 'yuz' | 'el' */
+  if(bekleyen[tur])return bekleyen[tur];$('takiDurum').textContent='süsler hazırlanıyor...';
+  return bekleyen[tur]=(async()=>{const v=await import(KOK+'/vision_bundle.mjs'),fs=await v.FilesetResolver.forVisionTasks(KOK+'/wasm');
+    const [Sinif,ad]=tur==='yuz'?[v.FaceLandmarker,'face_landmarker/face_landmarker']:[v.HandLandmarker,'hand_landmarker/hand_landmarker'];
+    const ayar=d=>Object.assign({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/'+ad+'/float16/1/'+ad.split('/')[0]+'.task',delegate:d},runningMode:'VIDEO'},tur==='yuz'?{numFaces:3}:{numHands:4});
+    let m;try{m=await Sinif.createFromOptions(fs,ayar('GPU'))}catch(e){m=await Sinif.createFromOptions(fs,ayar('CPU'))}
+    if(tur==='yuz')algila=m;else elAlgila=m;$('takiDurum').textContent=''})().catch(e=>{delete bekleyen[tur];$('takiDurum').textContent='süsler açılamadı, internetini kontrol et'})}
 function takiDongu(){
-  const v=$('video'),c=$('takilar');
-  if(!stream||!takili()){donuyor=false;c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+  const v=$('video'),c=$('takilar'),x=c.getContext('2d');
+  if(!stream||!takili()){donuyor=false;x.clearRect(0,0,c.width,c.height);return}
   requestAnimationFrame(takiDongu);
-  if(!algila||v.readyState<2||!v.videoWidth)return;
-  if(c.width!==v.videoWidth||c.height!==v.videoHeight){c.width=v.videoWidth;c.height=v.videoHeight}
-  const yuzler=algila.detectForVideo(v,performance.now()).faceLandmarks,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-  yuzler.forEach(p=>takiCiz(x,p,c.width,c.height));
-  if(algila)$('takiDurum').textContent=yuzler.length?'':'yüzünü kameraya göster'}
+  if(v.readyState<2||!v.videoWidth)return;
+  const W=v.videoWidth,H=v.videoHeight,t=performance.now(),yuzIster=tak.goz||tak.bas||tak.yuz;
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  sonYuz=yuzIster&&algila?algila.detectForVideo(v,t).faceLandmarks:[];
+  if(tak.el&&elAlgila){const eller=elAlgila.detectForVideo(v,t).landmarks.map(h=>h.map(p=>({x:p.x*W,y:p.y*H})));
+    const bulunan=hareket(eller);if(bulunan.length){susler=bulunan;susAn=t}}
+  x.clearRect(0,0,W,H);
+  sonYuz.forEach(p=>takiCiz(x,p,W,H));
+  if(tak.el&&t-susAn<450)susler.forEach(s=>susCiz(x,s,t));
+  if((!yuzIster||algila)&&(!tak.el||elAlgila))$('takiDurum').textContent=yuzIster&&!sonYuz.length?'yüzünü kameraya göster':tak.el?'kalp yap · parmak kalbi · barış · beğeni':''}
 async function takiBaslat(){document.querySelector('.ekran').classList.toggle('renkli',takili());
-  if(takili()){await yukle()}else $('takiDurum').textContent='';
-  if(!donuyor){donuyor=true;takiDongu()}}
+  if(!takili())$('takiDurum').textContent='';
+  if(!donuyor){donuyor=true;takiDongu()}
+  if(tak.goz||tak.bas||tak.yuz)await yukle('yuz');
+  if(tak.el)await yukle('el')}
 function rafCiz(){
   const r=$('aksesuarlar');r.innerHTML='';
-  const yok=document.createElement('button');yok.textContent='yok';yok.onclick=()=>{tak.goz=tak.bas=tak.yuz=null;rafCiz();takiBaslat()};r.appendChild(yok);
+  const yok=document.createElement('button');yok.textContent='yok';yok.onclick=()=>{tak.goz=tak.bas=tak.yuz=tak.el=null;rafCiz();takiBaslat()};r.appendChild(yok);
+  const el=document.createElement('button');el.textContent='el süsü';el.style.lineHeight='1';if(tak.el)el.className='sec';
+  el.onclick=()=>{tak.el=tak.el?null:'el';const s=r.scrollLeft;rafCiz();r.scrollLeft=s;takiBaslat()};r.appendChild(el);
   Object.entries(TAKI).forEach(([id,t])=>{const b=document.createElement('button');b.setAttribute('aria-label',id);if(tak[t.yer]===id)b.className='sec';
     const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');
     const o={goz:[60,60,1],bas:[id==='noel'?54:60,id==='fiyonk'?66:82,id==='fiyonk'?1.3:.9],yuz:[60,60,1.25]}[t.yer];
