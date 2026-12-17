@@ -133,6 +133,7 @@ h1{font-size:64px;font-weight:700;background:linear-gradient(180deg,#ff5c86,#d51
 .susRaf button{flex:none;width:min(52px,calc((100vw - 92px)/8));aspect-ratio:1;border-radius:50%;border:0;background:#fffffff2;padding:3px;cursor:pointer;transition:box-shadow .15s}
 .susRaf button.sec{box-shadow:0 0 0 3px #ff2e60,0 0 16px #ff2e60}
 .susRaf canvas{width:100%;height:100%;display:block}
+.susRaf button.uzerinde{box-shadow:0 0 0 4px #fff,0 0 22px #fff}
 .sahneA+.geri{font-size:15px}
 </style>
 </head>
@@ -687,6 +688,7 @@ function sahneCiz(x,t){
   for(let i=parca.length-1;i>=0;i--){const p=parca[i],y=(t-p.t)/600;if(y>1){parca.splice(i,1);continue}
     parilti(x,p.x+Math.cos(p.q)*p.h*y,p.y+Math.sin(p.q)*p.h*y,12,1-y)}
 }
+function agacta(ex,ey){const x=(ex-T.ox)/T.k,y=(ey-T.oy)/T.k;ax.save();ax.setTransform(1,0,0,1,0,0);const i=YOLLAR.some(p=>ax.isPointInPath(p,x,y));ax.restore();return i}
 function as(ex,ey){ /* ekran → ağaç koordinatı */
   let x=(ex-T.ox)/T.k,y=(ey-T.oy)/T.k;
   ax.save();ax.setTransform(1,0,0,1,0,0);const icinde=YOLLAR.some(p=>ax.isPointInPath(p,x,y));ax.restore();if(!icinde)return false;
@@ -714,13 +716,25 @@ function elIsle(t){
   if(!h){if(imlec&&t-imlec.gor>400)imlec=null;return}
   /* fare gibi: görüntünün ortasındaki küçük alan tüm ekrana yayılır, kolu uzatmak gerekmez */
   const g=(u,a,b)=>Math.min(1,Math.max(0,(u-a)/(b-a)));
-  isaretle(g(1-h[8].x,.25,.75)*AW,g(h[8].y,.25,.75)*AH,t)}
+  isaretle(g(1-h[8].x,.22,.78)*AW,g(h[8].y,.22,.78)*AH,t);
+  const r=yer(v);imlec.el={x:r.x+(1-h[8].x)*r.w,y:r.y+h[8].y*r.h}}
 function imlecCiz(t){
-  if(!imlec)return;const o=imlec.kilit?1:Math.min(1,(t-imlec.bas)/BEKLE);
-  ax.save();ax.translate(imlec.x,imlec.y);SUS[secili](ax);ax.lineCap='round';
-  ax.lineWidth=9;ax.strokeStyle='#ffffff77';ax.beginPath();ax.arc(0,0,62,0,7);ax.stroke();ax.strokeStyle='#ff2e60';ax.beginPath();ax.arc(0,0,62,-1.571,-1.571+o*6.283);ax.stroke();ax.restore()}
+  document.querySelectorAll('#susRaf button.uzerinde').forEach(b=>b.classList.remove('uzerinde'));
+  if(!imlec)return;const o=imlec.kilit?1:Math.min(1,(t-imlec.bas)/BEKLE),{x,y,el}=imlec;
+  const raf=raftaki(x,y),agac=!raf&&agacta(x,y),renk=agac?'#5dffa0':raf?'#ff2e60':'#ffffff';
+  if(raf)document.querySelector('#susRaf button[data-t="'+raf+'"]').classList.add('uzerinde');
+  ax.save();ax.lineCap='round';
+  if(el){ /* parmaktan süse ışıklı ip */
+    const mx=(el.x+x)/2,my=Math.min(el.y,y)-90;ax.strokeStyle='#ffe2a0';ax.lineWidth=5;ax.shadowColor='#ffc46b';ax.shadowBlur=16;ax.setLineDash([2,18]);ax.lineDashOffset=-t/18;
+    ax.beginPath();ax.moveTo(el.x,el.y);ax.quadraticCurveTo(mx,my,x,y);ax.stroke();ax.setLineDash([]);parilti(ax,el.x,el.y,22)}
+  ax.translate(x,y);
+  const g=ax.createRadialGradient(0,0,20,0,0,120);g.addColorStop(0,agac?'#5dffa066':'#ffffff44');g.addColorStop(1,'#ffffff00');ax.fillStyle=g;ax.beginPath();ax.arc(0,0,120,0,7);ax.fill();
+  ax.globalAlpha=agac||raf?1:.55;const b=1.45+.07*Math.sin(t/160);ax.save();ax.scale(b,b);SUS[secili](ax);ax.restore();ax.globalAlpha=1;
+  ax.lineWidth=10;ax.strokeStyle='#ffffff55';ax.beginPath();ax.arc(0,0,82,0,7);ax.stroke();ax.strokeStyle=renk;ax.beginPath();ax.arc(0,0,82,-1.571,-1.571+o*6.283);ax.stroke();
+  const yazi=raf?'seç':agac?'buraya':'ağacın üstüne getir';ax.font="700 34px 'Barlow Condensed', sans-serif";ax.textAlign='center';ax.lineWidth=8;ax.lineJoin='round';ax.strokeStyle='#14060c';
+  const yy=y>AH-190?-105:130;ax.strokeText(yazi,0,yy);ax.fillStyle=renk;ax.fillText(yazi,0,yy);ax.restore()}
 function agacDongu(){if(!aAcik)return;requestAnimationFrame(agacDongu);const t=performance.now();elIsle(t);sahneA(ax,t);imlecCiz(t);
-  $('durum2').textContent=bitti()?'ağacın hazır ✦ fotoğraf çek':!kisiHazir?'sahne hazırlanıyor...':!elAlgila?'eller hazırlanıyor... şimdilik dokunarak süsle':'elini hafifçe oynat, halka dolunca asılır'}
+  $('durum2').textContent=bitti()?'ağacın hazır ✦ fotoğraf çek':!kisiHazir?'sahne hazırlanıyor...':!elAlgila?'eller hazırlanıyor... şimdilik dokunarak süsle':'süsü yeşil olunca beklet, asılır'}
 async function agacAc(){
   const benim=++aTur;tur++;kameraDur();ekran('agac');aAcik=true;imlec=null;$('sayac2').textContent='';sec(secili);kisiHazir=false;yerlesim();requestAnimationFrame(agacDongu);kisiYukle();
   try{const s2=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}},audio:false});
