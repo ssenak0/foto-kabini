@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foto Kabini</title>
+<meta name="description" content="Canlı kamerayla dört poz çek, vintage fotoğraf şeridini bas, süsle ve indir. Fotoğraflar cihazında kalır.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--krem:#f6f1ea;--bordo:#8c2a26;--siyah:#17110f;--gri:#e6e5ea;--cizgi:#d8d2ca}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:var(--siyah);background:var(--krem);min-height:100vh;padding:18px 14px 36px;font-size:17px;transition:background .3s}
+body.koyu{background:#150f0e;color:#fff}
+body.gri{background:var(--gri)}
+.kap{max-width:460px;margin:0 auto;text-align:center}
+.gizli{display:none!important}
+.daktilo{font-family:'Courier Prime',monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+h1{font-size:58px;font-weight:600;line-height:1;letter-spacing:-.01em;text-transform:lowercase}
+h2{font-size:34px;font-weight:600;text-transform:lowercase;line-height:1.1}
+.alt{font-size:19px;font-weight:500;margin:6px 0 16px}
+button,label.hap{font-family:inherit;cursor:pointer}
+.hap{display:inline-block;appearance:none;border:1px solid var(--cizgi);background:#fff;color:var(--siyah);border-radius:999px;padding:10px 22px;font-size:17px;font-weight:600;box-shadow:0 4px 12px #0000001f}
+.hap:active{transform:scale(.96)}
+.hap.bordo{background:var(--bordo);border-color:var(--bordo);color:#fff}
+.hap.siyah{background:var(--siyah);border-color:var(--siyah);color:#fff}
+.link{background:none;border:0;color:inherit;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer;opacity:.75;padding:8px}
+.pirilti{position:absolute;color:#b9aea4;font-size:24px;pointer-events:none}
+/* giriş: kabin makinesi */
+.sahne{position:relative;background:#fbf1dc;border-radius:6px;padding:26px 0 24px;margin-top:22px;cursor:pointer}
+.plaka{position:relative;z-index:2;width:136px;margin:0 auto -8px;background:#fff;border:2px solid #3b332e;border-radius:6px;padding:12px 6px;line-height:1.5;box-shadow:0 3px 0 #0002;color:var(--siyah)}
+.makine{width:190px;margin:0 auto;background:linear-gradient(90deg,#d9d9d9,#fbfbfb 18%,#fbfbfb 82%,#cfcfcf);border:2px solid #3b332e;border-radius:8px;padding:30px 24px 16px;box-shadow:0 14px 26px #0003}
+.makine .yuva{height:12px;background:#111;border-radius:6px;margin:0 -6px -6px;position:relative;z-index:2;border:2px solid #888}
+.serit{background:#14100f;padding:8px 8px 18px;display:grid;gap:6px;margin:0 6px}
+.serit div{aspect-ratio:4/3;background:linear-gradient(#cfc8bd,#8d857b);display:flex;align-items:center;justify-content:center}
+.serit svg{width:78%;height:100%;filter:grayscale(1)}
+.ic{margin-top:14px;font-size:20px;font-weight:600}
+/* çekim kartı */
+.kart{background:#f4f3f6;color:var(--siyah);border-radius:22px;padding:14px 16px 18px;box-shadow:0 20px 50px #0008}
+.bakis{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 16px;box-shadow:0 2px 6px #0002;margin-bottom:12px}
+.mercek{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#666,#000 60%)}
+.ekran{position:relative;aspect-ratio:4/3;background:#120c0b;border:8px solid #5a3420;border-radius:6px;overflow:hidden;color:#fff}
+.ekran video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(1) contrast(1.1)}
+.sayac{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:700;text-shadow:0 4px 18px #000a}
+.uyari{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;font-size:18px}
+.durum{font-size:22px;font-weight:600;margin:10px 0 6px}
+.oneri{height:104px;margin:0 auto 8px;width:190px;background:#fff;border:1px solid var(--cizgi);display:flex;align-items:center;justify-content:center}
+.oneri svg{width:96px;height:96px}
+.numara{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}
+.numara i{width:44px;height:36px;border:1px solid var(--cizgi);background:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:15px;overflow:hidden}
+.numara i img{width:100%;height:100%;object-fit:cover}
+.numara i.simdi{border:2px solid var(--bordo)}
+.yildiz{background:none;border:0;cursor:pointer;display:block;margin:0 auto;font:600 20px 'Barlow Condensed',sans-serif;color:var(--siyah)}
+.yildiz svg{width:66px;height:66px;display:block;margin:0 auto 2px}
+.yildiz:active svg{transform:scale(.9)}
+.yildiz[disabled]{opacity:.35}
+.altsira{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.flas{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+.flas.cak{animation:cak .55s}@keyframes cak{0%,30%{opacity:1}100%{opacity:0}}
+/* baskı */
+.metal{display:inline-block;background:linear-gradient(#b9bbc0,#8f9197);color:#1c1c1e;border-radius:4px;padding:10px 20px;line-height:1.6;box-shadow:0 3px 6px #0003}
+.tepsi{margin:14px auto 12px;width:230px;background:#141010;border:8px solid #b6b7bd;border-radius:18px;padding:18px 0;overflow:hidden;box-shadow:0 16px 30px #0004}
+.tepsi canvas{display:block;width:104px;margin:0 auto}
+.cik{animation:cik 2.4s steps(30,end)}@keyframes cik{from{transform:translateY(-105%)}to{transform:none}}
+.dugmeler{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
+/* süsleme */
+#tuval{display:block;max-width:100%;max-height:66vh;margin:14px auto;touch-action:none;box-shadow:0 10px 30px #0003}
+.bolum{background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:12px;margin-bottom:10px;text-align:left}
+.bolum>p{margin-bottom:8px}
+.bolum>p span{color:#a59b91;margin-right:8px}
+.secenekler{display:flex;flex-wrap:wrap;gap:8px}
+.sec-d{appearance:none;border:1px solid var(--cizgi);background:#fbfaf8;border-radius:10px;padding:8px 12px;font:600 16px 'Barlow Condensed',sans-serif;color:var(--siyah);cursor:pointer}
+.sec-d.sec{background:var(--siyah);border-color:var(--siyah);color:#fff}
+#filtreler .sec-d.sec{background:var(--bordo);border-color:var(--bordo)}
+.stk{width:48px;height:48px;padding:3px}
+input.yazi{font:700 15px 'Courier Prime',monospace;border:1px solid var(--cizgi);border-radius:10px;padding:10px 12px;width:100%;outline:none;background:#fbfaf8}
+.kapak{position:fixed;inset:0;background:#150f0ef2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;z-index:30;color:#fff}
+.kapak.ac{display:flex}
+.kapak img{max-width:100%;max-height:74vh}
+</style>
+</head>
+<body>
+<div class="kap">
+
+<section id="giris">
+  <div style="position:relative;padding-top:18px">
+    <span class="pirilti" style="left:50%;top:-6px">✦</span><span class="pirilti" style="right:4px;top:120px">✦</span><span class="pirilti" style="left:6px;top:70px;font-size:16px">✦</span>
+    <h1>foto kabini</h1>
+    <div class="alt">küçük bir fotoğraf kabini, sadece senin için</div>
+    <button class="hap bordo" id="gir">sadece ben ♡</button>
+  </div>
+  <div class="sahne" id="sahne">
+    <div class="plaka daktilo">Fotoğraflar<br>buraya<br>gelir</div>
+    <div class="makine"><div class="yuva"></div><div class="serit" id="ornek"></div></div>
+    <div class="ic">içeri girmek için dokun →</div>
+  </div>
+</section>
+
+<section id="cekim" class="gizli">
+  <div class="kart">
+    <div class="bakis daktilo">Buraya bak <span class="mercek"></span> Gülümse</div>
+    <div class="ekran">
+      <video id="video" playsinline muted></video>
+      <div class="sayac" id="sayac"></div>
+      <div class="uyari gizli" id="uyari"><div>Kamera açılamadı. Tarayıcıdan kamera iznini ver ya da fotoğraf yükle.</div><button class="hap" id="tekrar">tekrar dene</button></div>
+    </div>
+    <div class="durum" id="durum">dört poz, bir şerit</div>
+    <div class="oneri" id="oneri"></div>
+    <div class="numara" id="numara"></div>
+    <button class="yildiz" id="basla"><svg viewBox="0 0 100 100"><path d="M50 6l12 30 32 2-25 21 8 32-27-18-27 18 8-32L6 38l32-2z" fill="#f4b928" stroke="#5a3d05" stroke-width="3" stroke-linejoin="round"/></svg><span id="baslaYazi">başlamak için bas</span></button>
+    <div class="altsira"><label class="link">fotoğraf yükle<input type="file" id="coklu" accept="image/*" multiple hidden></label><button class="hap siyah" id="flasAc" style="font-size:15px;padding:7px 16px">flaş açık ✦</button></div>
+  </div>
+  <button class="link" id="cik" style="margin-top:12px">← sessizce çık</button>
+</section>
+
+<section id="baski" class="gizli">
+  <div class="metal daktilo">Fotoğraflar 1 saniyede<br>burada<br>↓</div>
+  <div class="tepsi"><canvas id="serit"></canvas></div>
+  <div class="daktilo" style="opacity:.6">yakından bakmak için şeride dokun</div>
+  <div class="dugmeler"><button class="hap bordo" id="susleAc">süsle ✦</button><button class="hap siyah" id="seritIndir">indir</button></div>
+  <button class="link" id="yeniden">kabine geri dön</button>
+</section>
+
+<section id="susle" class="gizli">
+  <h2>son dokunuşlar !!</h2>
+  <div class="daktilo" style="opacity:.55">kendine göre yap</div>
+  <canvas id="tuval"></canvas>
+  <div class="bolum"><p><span>01</span>Tuval</p><div class="secenekler" id="tuvaller"></div></div>
+  <div class="bolum"><p><span>02</span>Arka plan</p><div class="secenekler" id="arkalar"></div></div>
+  <div class="bolum"><p><span>03</span>Şerit kenarı</p><div class="secenekler" id="kagitlar"></div></div>
+  <div class="bolum"><p><span>04</span>Baskı tonu</p><div class="secenekler" id="filtreler"></div></div>
+  <div class="bolum"><p><span>05</span>Sticker (dokun, sonra sürükle)</p><div class="secenekler" id="stickerlar"></div><div class="secenekler" style="margin-top:8px"><button class="sec-d" id="serp">yıldız serpiştir</button><button class="sec-d" id="geri">sonuncuyu sil</button></div></div>
+  <div class="bolum"><p><span>06</span>Altına yazı</p><input class="yazi" id="yazi" maxlength="26" placeholder="en sevdiğim gün"></div>
+  <button class="hap siyah" id="kaydet" style="width:100%;margin-top:6px">görseli kaydet</button>
+  <button class="link" id="donus">← baskıya dön</button>
+</section>
+</div>
+<div class="flas" id="flas"></div>
+<div class="kapak" id="kapak"><div>Görsele basılı tutup da kaydedebilirsin</div><img id="bitmis" alt="Fotoğraf şeridi"><div class="dugmeler"><button class="hap bordo" id="indir">indir</button><button class="hap" id="kapat">kapat</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* poz çizimleri */
+const yuz=(ek,goz='<circle cx="33" cy="36" r="2.6"/><circle cx="47" cy="36" r="2.6"/>',agiz='<path d="M33 47q7 7 14 0" fill="none"/>')=>`<svg viewBox="0 0 80 80" fill="#17110f" stroke="#17110f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="22" fill="#fff"/><g stroke-width="1">${goz}</g>${agiz}${ek}</svg>`;
+const POZ=[
+ ['Elinle barış yap',yuz('<path d="M62 62l-3-18M62 62l8-16M56 62q6 8 12 0z" fill="#fff"/>')],
+ ['Yanağına kalp yap',yuz('<path d="M63 60c-10-7-9-15-4-15q3 0 4 4q1-4 4-4c5 0 6 8-4 15z" fill="#8c2a26"/>')],
+ ['Şaşır!',yuz('',undefined,'<ellipse cx="40" cy="50" rx="5" ry="7" fill="#17110f"/>')],
+ ['Göz kırp',yuz('','<circle cx="33" cy="36" r="2.6"/><path d="M43 36q4-3 8 0" fill="none" stroke-width="2.6"/>')],
+ ['Öpücük yolla',yuz('<path d="M63 30c-6-4-6-9-2-9q2 0 2 3q0-3 2-3c4 0 4 5-2 9z" fill="#8c2a26"/>',undefined,'<circle cx="40" cy="49" r="4" fill="#8c2a26"/>')],
+ ['Ellerin çenende',yuz('<path d="M22 72q4-14 16-8M58 72q-4-14-16-8" fill="none"/>')],
+ ['Dil çıkar',yuz('',undefined,'<path d="M32 46h16"  fill="none"/><path d="M36 46v5a4 5 0 0 0 8 0v-5" fill="#8c2a26"/>')],
+ ['Yüzünü sakla',yuz('<path d="M20 54q0-22 12-22t8 22zM60 54q0-22-12-22t-8 22z" fill="#fff"/>')]];
+let pozlar,foto,stream=null,mesgul=false,flasli=true,tur=0;
+const sifirla=()=>{pozlar=POZ.slice().sort(()=>Math.random()-.5).slice(0,4);foto=[null,null,null,null]};
+/* fotoğraf alma: her kare 960x720 */
+function kare(src,w,h,ayna){const c=document.createElement('canvas');c.width=960;c.height=720;const x=c.getContext('2d');
+  const k=Math.max(960/w,720/h);if(ayna){x.translate(960,0);x.scale(-1,1)}x.drawImage(src,(960-w*k)/2,(720-h*k)/2,w*k,h*k);return c}
+const dosya=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{ok(kare(i,i.naturalWidth,i.naturalHeight));URL.revokeObjectURL(u)};i.onerror=no;i.src=u});
+
+const bekle=ms=>new Promise(r=>setTimeout(r,ms));
+function ekran(ad){['giris','cekim','baski','susle'].forEach(e=>$(e).classList.toggle('gizli',e!==ad));
+  document.body.className=ad==='cekim'?'koyu':ad==='baski'?'gri':'';scrollTo(0,0)}
+function numaraCiz(i){$('numara').innerHTML=[0,1,2,3].map(k=>`<i class="${k===i?'simdi':''}">${foto[k]?`<img alt="" src="${foto[k].toDataURL('image/jpeg',.6)}">`:k+1}</i>`).join('')}
+const oneriGoster=i=>{$('oneri').innerHTML=pozlar[i][1];$('durum').textContent=pozlar[i][0]};
+
+/* kamera */
+function kameraDur(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null}
+async function kameraAc(){
+  const benim=++tur;kameraDur();$('uyari').classList.add('gizli');$('basla').disabled=true;
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}},audio:false});
+    if(benim!==tur){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;$('video').srcObject=s;await $('video').play();$('basla').disabled=false}
+  catch(e){if(benim===tur)$('uyari').classList.remove('gizli')}}
+function kabin(){sifirla();mesgul=false;ekran('cekim');numaraCiz(-1);$('sayac').textContent='';$('durum').textContent='dört poz, bir şerit';$('oneri').innerHTML=pozlar[0][1];$('baslaYazi').textContent='başlamak için bas';kameraAc()}
+function cikis(){tur++;kameraDur();mesgul=false;ekran('giris')}
+$('gir').onclick=$('sahne').onclick=kabin;$('cik').onclick=cikis;$('tekrar').onclick=kameraAc;
+$('flasAc').onclick=()=>{flasli=!flasli;$('flasAc').textContent=flasli?'flaş açık ✦':'flaş kapalı'};
+$('basla').onclick=async()=>{if(mesgul||!stream)return;mesgul=true;const benim=tur;$('basla').disabled=true;$('baslaYazi').textContent='geliyor...';foto=[null,null,null,null];
+  for(let i=0;i<4;i++){numaraCiz(i);oneriGoster(i);for(let s=3;s>0;s--){$('sayac').textContent=s;await bekle(1000);if(benim!==tur)return}
+    $('sayac').textContent='';const v=$('video');if(flasli){const f=$('flas');f.classList.remove('cak');void f.offsetWidth;f.classList.add('cak')}
+    foto[i]=kare(v,v.videoWidth,v.videoHeight,true);numaraCiz(i);await bekle(1100);if(benim!==tur)return}
+  tur++;kameraDur();mesgul=false;bas()};
+$('coklu').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  if(foto.every(Boolean))foto=[null,null,null,null];
+  for(const f of fs){const i=foto.indexOf(null);if(i<0)break;try{foto[i]=await dosya(f)}catch(_){}}
+  numaraCiz(-1);if(foto.every(Boolean)){tur++;kameraDur();bas()}else $('durum').textContent=(4-foto.filter(Boolean).length)+' fotoğraf daha seç'};
+
+/* filtreler (piksel; Safari ctx.filter desteklemiyor) */
+const FILTRE={sb:['orijinal s/b',(r,g,b)=>{const l=(.3*r+.59*g+.11*b-128)*1.22+132;return[l+5,l,l-7]}],
+ soguk:['soğuk s/b',(r,g,b)=>{const l=(.3*r+.59*g+.11*b-128)*1.18+130;return[l-6,l,l+9]}],
+ ruya:['rüya renk',(r,g,b)=>[r*.94+30,g*.9+24,b*.9+28]],
+ vintage:['vintage film',(r,g,b)=>[r*1.02+20,g*.9+16,b*.74+18]]};
+const onbellek={};
+function filtreli(i,f){const k=i+f;if(onbellek[k])return onbellek[k];
+  const c=document.createElement('canvas');c.width=960;c.height=720;const x=c.getContext('2d');x.drawImage(foto[i],0,0);
+  const d=x.getImageData(0,0,960,720),p=d.data,fn=FILTRE[f][1];
+  for(let j=0;j<p.length;j+=4){const [r,g,b]=fn(p[j],p[j+1],p[j+2]),n=(Math.random()-.5)*24;p[j]=r+n;p[j+1]=g+n;p[j+2]=b+n}
+  x.putImageData(d,0,0);
+  {const v=x.createRadialGradient(480,360,240,480,360,640);v.addColorStop(0,'#0000');v.addColorStop(1,'#0007');x.fillStyle=v;x.fillRect(0,0,960,720)}
+  return onbellek[k]=c}
+
+
+const KAGIT={ince:['klasik ince','#14100f','#efe8dc',34,'#efe8dc'],kalin:['kalın vintage','#f3ead8','#3a2a1e',52,'#3a2a1e']};
+const ARKA={kot:['mavi kumaş','#7fa3d1'],kadife:['bordo kadife','#571519'],krem:['krem kâğıt','#f3e9d6'],siyah:['siyah','#17110f']};
+const TUVAL={kart:['dikey kart'],serit:['sadece şerit']};
+const yildiz=(x,R,r,n)=>{x.beginPath();for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,d=i%2?r:R;x.lineTo(d*Math.cos(a),d*Math.sin(a))}x.closePath()};
+const STK={
+ yildiz:x=>{yildiz(x,50,22,5);x.fillStyle='#e9edf4';x.fill();x.lineWidth=4;x.strokeStyle='#8b93a5';x.stroke();yildiz(x,24,9,5);x.fillStyle='#fff';x.fill()},
+ parilti:x=>{yildiz(x,54,12,4);x.fillStyle='#ffe38a';x.fill();x.lineWidth=3;x.strokeStyle='#b88a1e';x.stroke()},
+ kalp:x=>{x.beginPath();x.moveTo(0,42);x.bezierCurveTo(-70,-4,-34,-58,0,-22);x.bezierCurveTo(34,-58,70,-4,0,42);x.fillStyle='#a8322e';x.fill();x.lineWidth=5;x.strokeStyle='#fff';x.stroke()},
+ fiyonk:x=>{x.fillStyle='#a8322e';x.strokeStyle='#3a0f0d';x.lineWidth=4;x.lineJoin='round';
+   const yol=p=>{x.beginPath();p();x.closePath();x.fill();x.stroke()};
+   yol(()=>{x.moveTo(-6,6);x.lineTo(-30,48);x.lineTo(-14,42);x.lineTo(-6,52);x.lineTo(4,8)});
+   yol(()=>{x.moveTo(6,6);x.lineTo(30,48);x.lineTo(14,42);x.lineTo(6,52);x.lineTo(-4,8)});
+   yol(()=>{x.moveTo(0,0);x.bezierCurveTo(-60,-44,-60,40,0,4)});yol(()=>{x.moveTo(0,0);x.bezierCurveTo(60,-44,60,40,0,4)});
+   x.beginPath();x.arc(0,2,11,0,7);x.fill();x.stroke()},
+ cicek:x=>{x.lineWidth=3;x.strokeStyle='#8a2d4f';for(let i=0;i<5;i++){const a=i*1.2566;x.beginPath();x.arc(24*Math.cos(a),24*Math.sin(a),20,0,7);x.fillStyle='#fff';x.fill();x.stroke()}x.beginPath();x.arc(0,0,15,0,7);x.fillStyle='#f5c542';x.fill();x.stroke()}
+};
+let S={filtre:'sb',kagit:'ince',arka:'kot',tuval:'kart',yazi:'',stk:[]};
+const SW=560,SH=1760;
+/* şeridi (0,0) noktasından çizer */
+function seritCiz(x){const [,kagit,,pay,murekkep]=KAGIT[S.kagit],w=SW-pay*2,h=w*.75;
+  x.fillStyle=kagit;x.fillRect(0,0,SW,SH);
+  for(let i=0;i<4;i++)if(foto[i])x.drawImage(filtreli(i,S.filtre),pay,pay+i*(h+20),w,h);
+  x.fillStyle=murekkep;x.textAlign='center';x.font="700 34px 'Courier Prime', monospace";x.fillText(S.yazi,SW/2,SH-86,SW-50);
+  x.font="700 22px 'Courier Prime', monospace";x.fillText('FOTO KABİNİ · '+new Date().toLocaleDateString('tr-TR'),SW/2,SH-38)}
+const tuval=$('tuval');
+function ciz(){
+  const tek=S.tuval==='serit',W=tek?SW:1080,H=tek?SH:1920,x0=tek?0:(W-SW)/2,y0=tek?0:(H-SH)/2;
+  if(tuval.width!==W||tuval.height!==H){tuval.width=W;tuval.height=H}
+  const x=tuval.getContext('2d');
+  if(!tek){x.fillStyle=ARKA[S.arka][1];x.fillRect(0,0,W,H);
+    if(S.arka==='kadife'){for(let i=0;i<W;i+=26){const g=x.createLinearGradient(i,0,i+26,0);g.addColorStop(0,'#00000070');g.addColorStop(.5,'#ffffff14');g.addColorStop(1,'#00000070');x.fillStyle=g;x.fillRect(i,0,26,H)}}
+    else if(S.arka!=='siyah'){for(let i=0;i<9000;i++){x.fillStyle=i%2?'#ffffff1c':'#00000012';x.fillRect((i*137.5)%W,(i*61.8)%H,2,7)}
+      x.fillStyle='#0000000f';x.fillRect(0,H/3,W,4);x.fillRect(0,H*2/3,W,4);x.fillRect(W/2,0,4,H)}}
+  x.save();x.translate(x0,y0);if(!tek){x.shadowColor='#0007';x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle='#000';x.fillRect(0,0,SW,SH);x.shadowColor='transparent'}seritCiz(x);x.restore();
+  S.stk.forEach(s=>{x.save();x.translate(x0+s.x,y0+s.y);x.rotate(s.a);x.scale(s.k,s.k);x.shadowColor='#0005';x.shadowBlur=8;x.shadowOffsetY=4;STK[s.t](x);x.restore()})}
+function kucukSerit(){const c=$('serit');c.width=SW;c.height=SH;seritCiz(c.getContext('2d'))}
+async function bas(){
+  ekran('baski');
+  try{await document.fonts.load("700 34px 'Courier Prime'")}catch(e){}
+  kucukSerit();const c=$('serit');c.classList.remove('cik');void c.offsetWidth;c.classList.add('cik')}
+function susleAc(){ekran('susle');ciz()}
+$('susleAc').onclick=susleAc;$('serit').onclick=susleAc;
+$('donus').onclick=()=>{ekran('baski');kucukSerit()};
+$('yeniden').onclick=()=>{S.stk=[];Object.keys(onbellek).forEach(k=>delete onbellek[k]);kabin()};
+function secenek(id,obj,anahtar){$(id).innerHTML=Object.entries(obj).map(([k,v])=>`<button class="sec-d${S[anahtar]===k?' sec':''}" data-k="${k}">${v[0]}</button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[anahtar]=b.dataset.k;secenek(id,obj,anahtar);ciz()}}
+secenek('tuvaller',TUVAL,'tuval');secenek('filtreler',FILTRE,'filtre');secenek('kagitlar',KAGIT,'kagit');secenek('arkalar',ARKA,'arka');
+const ekle=(t,x,y,k=1.5)=>S.stk.push({t,x,y,k,a:(Math.random()-.5)*.7});
+Object.keys(STK).forEach(t=>{const b=document.createElement('button');b.className='sec-d stk';b.setAttribute('aria-label',t);const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.translate(60,60);STK[t](x);c.style.width=c.style.height='100%';b.appendChild(c);
+  b.onclick=()=>{const n=S.stk.length;ekle(t,n%2?SW-20:20,220+(n*260)%1350);ciz()};$('stickerlar').appendChild(b)});
+$('serp').onclick=()=>{for(let i=0;i<10;i++)ekle(i%3?'yildiz':'parilti',(i%2?SW:0)+(Math.random()-.5)*70,90+i*165+Math.random()*60,.5+Math.random()*.7);ciz()};
+$('geri').onclick=()=>{S.stk.pop();ciz()};
+$('yazi').oninput=e=>{S.yazi=e.target.value;ciz()};
+let tut=null;
+const nokta=e=>{const r=tuval.getBoundingClientRect(),tek=S.tuval==='serit';return[(e.clientX-r.left)*tuval.width/r.width-(tek?0:(1080-SW)/2),(e.clientY-r.top)*tuval.height/r.height-(tek?0:(1920-SH)/2)]};
+tuval.onpointerdown=e=>{const [x,y]=nokta(e);for(let i=S.stk.length-1;i>=0;i--){const s=S.stk[i];if(Math.hypot(s.x-x,s.y-y)<90){tut={s,dx:s.x-x,dy:s.y-y};tuval.setPointerCapture(e.pointerId);break}}};
+tuval.onpointermove=e=>{if(!tut)return;const [x,y]=nokta(e);tut.s.x=x+tut.dx;tut.s.y=y+tut.dy;ciz()};
+tuval.onpointerup=tuval.onpointercancel=()=>{tut=null};
+
+/* kaydet */
+let BLOB=null;
+const hazirla=()=>new Promise(r=>{ciz();tuval.toBlob(b=>{BLOB=b;r()},'image/png')});
+function indir(){if(!BLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(BLOB);a.download='foto-kabini.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function goster(){await hazirla();$('bitmis').src=tuval.toDataURL('image/png');$('kapak').classList.add('ac')}
+$('kaydet').onclick=goster;
+$('seritIndir').onclick=async()=>{const eski=S.tuval;S.tuval='serit';await goster();S.tuval=eski};
+$('indir').onclick=indir;
+$('kapat').onclick=()=>$('kapak').classList.remove('ac');
+addEventListener('pagehide',kameraDur);
+
+$('ornek').innerHTML=[3,1,5].map(i=>'<div>'+POZ[i][1]+'</div>').join('');
+sifirla();
+</script>
+</body>
+</html>
